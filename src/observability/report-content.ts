@@ -83,6 +83,14 @@ function reportFields(config: AppConfig, result: RunResult): ReportField[] {
     field("Unchanged", counts.unchanged),
     field("Skipped", counts.skipped),
     field("Warnings", counts.warningCount),
+    ...(result.calendar
+      ? [
+          field(
+            "Google Calendar events",
+            `${result.calendar.created} created, ${result.calendar.updated} updated, ${result.calendar.deleted} deleted, ${result.calendar.unchanged} unchanged`,
+          ),
+        ]
+      : []),
     field("Notion requests", metrics.notionRequests),
     field("Notion read retries", metrics.readRetries),
     field("Notion property-update retries", metrics.propertyUpdateRetries),

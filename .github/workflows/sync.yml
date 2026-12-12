@@ -66,6 +66,8 @@ jobs:
         env:
           CANVAS_ICS_URL: ${{ secrets.CANVAS_ICS_URL }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GOOGLE_CALENDAR_ID: ${{ (github.event_name == 'schedule' || inputs.mode == 'sync') && secrets.GOOGLE_CALENDAR_ID || '' }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ (github.event_name == 'schedule' || inputs.mode == 'sync') && secrets.GOOGLE_SERVICE_ACCOUNT_JSON || '' }}
           NOTION_ASSIGNMENTS_DATA_SOURCE_ID: ${{ vars.NOTION_ASSIGNMENTS_DATA_SOURCE_ID }}
           NOTION_COURSES_DATA_SOURCE_ID: ${{ vars.NOTION_COURSES_DATA_SOURCE_ID }}
           NOTION_SYNC_LOG_DATA_SOURCE_ID: ${{ vars.NOTION_SYNC_LOG_DATA_SOURCE_ID }}
