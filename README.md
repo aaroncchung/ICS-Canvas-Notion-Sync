@@ -22,7 +22,8 @@ The ICS importer never overwrites Personal Status, Priority, Notes, Override Due
 3. Only events with strong Canvas-assignment evidence are normalized. Ordinary calendar events are skipped.
 4. Existing Canvas ICS assignments and courses are read from Notion, then the complete reconciliation plan is built before writes begin.
 5. Courses and active assignments are written conservatively. Only after all active writes succeed can guarded removal markers be applied.
-6. Live runs write a detailed Canvas Sync Log page. Dry-run and validate modes make no data changes.
+6. Optional [Google Calendar sync](docs/google-calendar.md) mirrors future, unfinished deadlines after successful Notion writes.
+7. Live runs write a detailed Canvas Sync Log page. Dry-run and validate modes make no data changes.
 
 The implementation uses an `AssignmentProvider` whose `fetchAssignments()` method returns one `AssignmentFeed` containing active assignments, cancelled assignments, and structured diagnostics. `CanvasIcsProvider` is the only provider; any other provider can return the same normalized feed without mutable side channels or reconciliation changes.
 

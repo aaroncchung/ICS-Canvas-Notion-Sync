@@ -107,6 +107,7 @@ export interface AssignmentRecord {
   coursePageIds: string[];
   canvasUrl?: string;
   canvasDueDate?: string;
+  personalStatus?: string;
   effectiveDueDate?: string;
   overrideDueDate?: string;
   canvasMissingSince?: string;
@@ -339,4 +340,5 @@ export interface RunResult {
   metrics: RunMetrics;
   plan?: SyncPlan;
   execution?: SyncExecutionResult;
+  calendar?: { created: number; updated: number; deleted: number; unchanged: number };
 }

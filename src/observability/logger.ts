@@ -7,8 +7,12 @@ export function createLogger(destination?: DestinationStream): Logger {
       paths: [
         "CANVAS_ICS_URL",
         "NOTION_TOKEN",
+        "GOOGLE_CALENDAR_ID",
+        "GOOGLE_SERVICE_ACCOUNT_JSON",
         "*.CANVAS_ICS_URL",
         "*.NOTION_TOKEN",
+        "*.GOOGLE_CALENDAR_ID",
+        "*.GOOGLE_SERVICE_ACCOUNT_JSON",
         "*.authorization",
         "*.headers.authorization",
       ],
