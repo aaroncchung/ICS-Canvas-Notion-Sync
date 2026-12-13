@@ -54,7 +54,7 @@ jobs:
           echo "$message" >> "$GITHUB_STEP_SUMMARY"
           exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -66,6 +66,8 @@ jobs:
         env:
           CANVAS_ICS_URL: ${{ secrets.CANVAS_ICS_URL }}
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+          GOOGLE_CALENDAR_ID: ${{ (github.event_name == 'schedule' || inputs.mode == 'sync') && secrets.GOOGLE_CALENDAR_ID || '' }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ (github.event_name == 'schedule' || inputs.mode == 'sync') && secrets.GOOGLE_SERVICE_ACCOUNT_JSON || '' }}
           NOTION_ASSIGNMENTS_DATA_SOURCE_ID: ${{ vars.NOTION_ASSIGNMENTS_DATA_SOURCE_ID }}
           NOTION_COURSES_DATA_SOURCE_ID: ${{ vars.NOTION_COURSES_DATA_SOURCE_ID }}
           NOTION_SYNC_LOG_DATA_SOURCE_ID: ${{ vars.NOTION_SYNC_LOG_DATA_SOURCE_ID }}

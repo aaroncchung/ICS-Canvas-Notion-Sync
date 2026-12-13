@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { z } from "zod";
+import { calendarConfig, type CalendarConfig } from "./google/auth.ts";
 import { normalizeCourse } from "./course-normalization.ts";
 import { ASSIGNMENT_TYPES, type AssignmentType, type RunMode, type Trigger } from "./types.ts";
 
@@ -103,6 +104,7 @@ const assignmentTypeRulesSchema = z
   });
 
 export interface AppConfig extends z.infer<typeof envSchema> {
+  calendar?: CalendarConfig;
   mode: RunMode;
   trigger: Trigger;
   disableRemovals: boolean;
@@ -209,7 +211,18 @@ export async function loadConfig(
   ]);
   const aliases = aliasesValue === undefined ? {} : parseCourseAliases(aliasesValue);
   const rules = rulesValue === undefined ? [] : parseAssignmentTypeRules(rulesValue);
-  return { ...parsed.data, ...parseArguments(argv), aliases, assignmentTypeRules: rules };
+  const args = parseArguments(argv);
+  const calendar =
+    args.mode === "sync"
+      ? calendarConfig(env, parsed.data.NOTION_ASSIGNMENTS_DATA_SOURCE_ID)
+      : undefined;
+  return {
+    ...parsed.data,
+    ...args,
+    aliases,
+    assignmentTypeRules: rules,
+    ...(calendar ? { calendar } : {}),
+  };
 }
 
 export function workflowUrl(config: AppConfig): string | undefined {

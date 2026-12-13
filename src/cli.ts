@@ -10,6 +10,7 @@ import { appendFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 import type { Logger } from "pino";
 import { loadConfig, type AppConfig } from "./config.ts";
+import { syncCalendar } from "./google/calendar.ts";
 import { CanvasIcsProvider } from "./canvas/provider.ts";
 import { readAssignments } from "./notion/assignments.ts";
 import { OfficialNotionGateway, settleReads, type NotionGateway } from "./notion/client.ts";
@@ -177,6 +178,28 @@ export async function run(
       };
       if (config.mode === "sync") {
         result.execution = await applyPlan(gateway, config, plan, { now });
+        if (config.calendar) {
+          const [assignments, finalCourses] = await settleReads([
+            readAssignments(gateway, config.NOTION_ASSIGNMENTS_DATA_SOURCE_ID),
+            readCourses(gateway, config.NOTION_COURSES_DATA_SOURCE_ID),
+          ]);
+          // A lagging query must not turn a page we just saw or created into a deletion.
+          const visible = new Set(assignments.map((row) => row.pageId));
+          if (
+            existingAssignments.some((row) => !visible.has(row.pageId)) ||
+            result.execution.assignmentsSynchronized.some((row) => !visible.has(row.pageId))
+          ) {
+            throw new Error("Google Calendar skipped because the final Notion read was incomplete");
+          }
+          result.calendar = await syncCalendar(
+            config.calendar,
+            assignments,
+            finalCourses,
+            config.NOTION_TIMEZONE,
+            now(),
+          );
+          logger.info({ calendar: result.calendar }, "Google Calendar sync complete");
+        }
       }
     }
   } catch (error) {
